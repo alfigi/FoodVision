@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodVision | Model Selector</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 0 20px 40px;
+            background: #f4f6f8;
+            color: #202938;
+        }
+        .container { max-width: 850px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; }
+        header h1 { font-size: 38px; margin: 0; color: #183153; }
+        header p { color: #64748b; }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.06);
+            margin-bottom: 22px;
+        }
+        .section-title { font-size: 20px; margin: 0 0 20px; }
+        .model-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 15px;
+            background: #f1f5f9;
+            border-radius: 8px;
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #f59e0b;
+            flex-shrink: 0;
+        }
+        .status-dot.ready { background: #16a34a; }
+        .status-dot.error { background: #dc2626; }
+        .model-selector {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        select, input[type="file"] { max-width: 100%; }
+        select {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: white;
+            font-size: 15px;
+        }
+        .class-guide { margin-bottom: 22px; }
+        .class-guide-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+        .class-guide h3 { margin: 0 0 5px; font-size: 16px; }
+        .class-guide p,
+        .upload-instructions {
+            color: #64748b;
+            line-height: 1.5;
+        }
+        .class-guide p { margin: 0; }
+        .class-list {
+            max-height: 100px;
+            overflow-y: auto;
+            border: 1px solid #d5deea;
+            border-radius: 10px;
+            padding: 10px;
+            background: #f8fafc;
+        }
+        .class-list.expanded { max-height: min(60vh, 600px); }
+        .class-list ol {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 7px 10px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .class-list li { min-width: 0; }
+        .class-list a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 34px;
+            padding: 6px 9px;
+            border: 1px solid #e2e8f0;
+            border-radius: 7px;
+            background: white;
+            color: #1d4ed8;
+            font-size: 14px;
+            text-decoration: none;
+            transition: border-color 0.15s, background 0.15s, color 0.15s;
+        }
+        .class-list a:hover,
+        .class-list a:focus-visible {
+            border-color: #93c5fd;
+            background: #eff6ff;
+            color: #1e40af;
+            text-decoration: underline;
+        }
+        .class-number {
+            min-width: 28px;
+            color: #64748b;
+            font-variant-numeric: tabular-nums;
+            font-weight: bold;
+        }
+        .toggle-class-list {
+            flex-shrink: 0;
+            padding: 9px 13px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            color: #334155;
+            font-size: 13px;
+        }
+        .toggle-class-list:hover:not(:disabled) { background: #f1f5f9; }
+        .upload-area {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 30px 20px;
+            text-align: center;
+            background: #f8fafc;
+        }
+        input[type="file"] { margin-top: 15px; }
+        #imagePreview {
+            display: none;
+            max-width: 100%;
+            max-height: 350px;
+            margin: 25px auto 10px;
+            border-radius: 10px;
+            object-fit: contain;
+        }
+        .button-group {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 13px 25px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        #predictButton { background: #2563eb; color: white; }
+        #predictButton:hover:not(:disabled) { background: #1d4ed8; }
+        #clearButton { background: #e2e8f0; color: #334155; }
+        button:disabled { opacity: 0.45; cursor: not-allowed; }
+        .loading { display: none; text-align: center; margin: 20px 0; color: #2563eb; }
+        .spinner {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            border: 3px solid #dbeafe;
+            border-top-color: #2563eb;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        #predictionResult { margin-top: 25px; }
+        .prediction-item { margin: 20px 0; }
+        .prediction-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+        .prediction-bar {
+            height: 12px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        .prediction-fill {
+            height: 100%;
+            background: #2563eb;
+            border-radius: 20px;
+        }
+        footer {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 30px;
+        }
+        @media (max-width: 600px) {
+            body { padding: 0 12px 20px; }
+            .card { padding: 20px; }
+            header h1 { font-size: 30px; }
+            .model-selector { align-items: stretch; flex-direction: column; }
+            .class-guide-heading { align-items: flex-start; flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <main class="container">
+        <header>
+            <h1>FoodVision</h1>
+            <p>Select a model and identify food from an image.</p>
+        </header>
+
+        <section class="card">
+            <h2 class="section-title">Food Image Classifier</h2>
+
+            <label for="modelSelect"><strong>Model</strong></label>
+            <div class="model-selector">
+                <select id="modelSelect" disabled>
+                    <option>Loading models...</option>
+                </select>
+            </div>
+
+            <div class="model-status">
+                <span id="statusDot" class="status-dot"></span>
+                <span id="modelStatus">Loading model list...</span>
+            </div>
+
+            <section class="class-guide" aria-labelledby="classGuideTitle">
+                <div class="class-guide-heading">
+                    <div>
+                        <h3 id="classGuideTitle">Classes in this model</h3>
+                        <p>Numbers are model output indices (starting at 0). Select a class to see food images on Google.</p>
+                    </div>
+                    <button id="toggleClassList" class="toggle-class-list" type="button" aria-expanded="false" disabled>
+                        Expand list
+                    </button>
+                </div>
+                <div id="classList" class="class-list" aria-live="polite">
+                    <p>Loading class names...</p>
+                </div>
+            </section>
+
+            <div class="upload-area">
+                <h3>Select a food image</h3>
+                <p class="upload-instructions">
+                    Take a clear screenshot or photo of the dish and save it as an image.
+                    Then click <strong>Choose File</strong> to select it for prediction.
+                </p>
+                <input type="file" id="imageInput" accept="image/*">
+                <img id="imagePreview" alt="Selected food image">
+            </div>
+
+            <div class="button-group">
+                <button id="predictButton" disabled>Predict</button>
+                <button id="clearButton" disabled>Clear Image</button>
+            </div>
+
+            <div id="loadingIndicator" class="loading">
+                <span class="spinner"></span>Analyzing your image...
+            </div>
+            <div id="predictionResult"><p>Select a model and image to begin.</p></div>
+        </section>
+
+        <footer>FoodVision · Powered by TensorFlow.js</footer>
+    </main>
+
+    <script src="tf.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
