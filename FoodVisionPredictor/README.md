@@ -17,8 +17,8 @@ Open:
 http://localhost:8000/FoodVisionPredictor/
 ```
 
-The expandable class list shows every class in the selected model, numbered by
-its model output index. Select a class to open its Google Images results. To try
+The expandable class list shows every class in the selected model, numbered
+from 1 in model order. Select a class to open its Google Images results. To try
 a prediction, take a clear screenshot or photo of a dish, save it as an image,
 and use **Choose File** to upload it.
 

@@ -31,7 +31,7 @@ function renderClassList(names) {
         const displayName = name.replaceAll("_", " ");
         const number = document.createElement("span");
         number.className = "class-number";
-        number.textContent = `${index}.`;
+        number.textContent = `${index + 1}.`;
         link.appendChild(number);
         link.appendChild(document.createTextNode(displayName));
         link.href =
