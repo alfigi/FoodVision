@@ -2,11 +2,11 @@
     {
         "id": "food101",
         "label": "FoodVision 101 classes",
-        "directory": "../FoodVisionPredict101_HTML"
+        "directory": "../model_101"
     },
     {
         "id": "food103",
         "label": "FoodVision 103 classes",
-        "directory": "../FoodVisionPredict103_HTML"
+        "directory": "../model_103"
     }
 ]
